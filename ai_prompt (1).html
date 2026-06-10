@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prompt 智能寶庫</title>
+    <!-- 引入 Tailwind CSS 提供極簡優雅的工具類別 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            blue: '#007bff',
+                            blueHover: '#0056b3',
+                            purpleBorder: '#9c27b0'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂細節與截圖風格完美契合 */
+        body {
+            background-color: #f3f4f6; /* 偏淡雅的灰底色 */
+        }
+        /* 隱藏預設滾動條並美化卡片內部滾動條 */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cdcdcd;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a6a6a6;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-10 px-4 md:px-8 text-gray-800">
+
+    <!-- 整體容器 -->
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- 標頭區 -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold flex items-center justify-center gap-2 text-gray-900">
+                🚀 AI Prompt 智能寶庫
+            </h1>
+            <div class="mt-2">
+                <a href="https://docs.google.com/spreadsheets/d/1RYAVBPNMeYDxKhp7exu5kT0Dh00m-q-iPazmhAs-FQw/edit?usp=sharing" 
+                   target="_blank" 
+                   class="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-brand-blue transition-colors duration-200">
+                    📂 開啟原始資料 Google Sheet
+                </a>
+            </div>
+            
+            <!-- 搜尋框 -->
+            <div class="mt-6 max-w-lg mx-auto relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg">🔍</span>
+                <input type="text" 
+                       id="searchInput" 
+                       placeholder="搜尋提示詞..." 
+                       class="w-full pl-11 pr-5 py-3 rounded-full border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 focus:border-gray-400 transition-all text-sm">
+            </div>
+
+            <!-- 分類標籤 (Pills) -->
+            <div class="mt-8 flex flex-wrap justify-center gap-2 max-w-4xl mx-auto" id="filterTags">
+                <button class="tag-btn active px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="全部">全部</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="內容創作">內容創作</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="筆記精煉">筆記精煉</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="程式應用">程式應用</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="簡報表達">簡報表達</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="程式生成">程式生成</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="文本優化">文本優化</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="生文校正">生文校正</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="專案企劃">專案企劃</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="圖片生成">圖片生成</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="筆記整理">筆記整理</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="資訊整理">資訊整理</button>
+                <button class="tag-btn px-4 py-1.5 text-xs md:text-sm rounded-full border border-gray-300 bg-white text-gray-600 transition-all" data-category="心智圖法">心智圖法</button>
+            </div>
+        </header>
+
+        <!-- 類別標題 -->
+        <div class="mb-6 flex items-center gap-2">
+            <span class="text-xl">🧠</span>
+            <h2 class="text-lg font-bold text-gray-900" id="currentSectionTitle">AI 協思</h2>
+        </div>
+
+        <!-- 狀態與骨架載入中提示 -->
+        <div id="loadingState" class="py-20 flex flex-col items-center justify-center gap-4">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-blue"></div>
+            <p class="text-sm text-gray-500">正在實時加載 Google Sheet 的 Prompt 庫...</p>
+        </div>
+
+        <!-- 錯誤狀態 -->
+        <div id="errorState" class="hidden py-12 text-center bg-white rounded-xl shadow-sm p-8 max-w-md mx-auto">
+            <span class="text-4xl">⚠️</span>
+            <h3 class="text-lg font-bold mt-3 text-red-600">連線失敗</h3>
+            <p class="text-sm text-gray-500 mt-2">無法直接讀取 Google Sheet 資料，網頁已自動啟用備用快取資料，確保您可以繼續正常瀏覽！</p>
+            <button onclick="fetchSheetData()" class="mt-4 px-4 py-2 bg-brand-blue hover:bg-brand-blueHover text-white rounded-lg text-sm transition-colors">重新嘗試</button>
+        </div>
+
+        <!-- 卡片網格 (動態渲染) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 hidden" id="cardsGrid">
+            <!-- 卡片由 JavaScript 動態插入 -->
+        </div>
+
+    </div>
+
+    <!-- 優雅的成功通知氣泡 (Toast) -->
+    <div id="toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-sm px-6 py-3 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 z-50">
+        <span class="text-green-400">✓</span> 已成功複製到剪貼簿！
+    </div>
+
+    <script>
+        // 設定 Google Sheet 導出成 CSV 的 API URL (使用用戶提供的 Sheet ID)
+        const sheetId = '1RYAVBPNMeYDxKhp7exu5kT0Dh00m-q-iPazmhAs-FQw';
+        const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+
+        // 預備用的快取資料（當 Sheet API 連線受限時，能自動優雅降級展示，提供完美的使用者體驗）
+        const fallbackData = [
+            { category: "內容創作", title: "意義單詞", prompt: "將文章的重點部分，尋找一個代表性英文字母，並使這些字母的首字組合成一個具備有意義的單詞（如「VISION」）。" },
+            { category: "內容創作", title: "品牌名稱", prompt: "完成 ChatGPT 角色定義後，依據“品牌定義”與“產品介紹”發想5個產品名稱與標題（口號）。\n\n- 提示詞指令：描述品牌與產品，請列出 數字 個產品名稱與行銷標題建議。(*品牌定義*描述、*產品介紹*描述)\n\n- Prompt\n- 我推出一個運動鞋品牌，今年會銷售一款新型跑步鞋..." },
+            { category: "筆記精煉", title: "長編文章", prompt: "為這一篇長篇文章，進行以下四個步驟，每一個步驟都要提供給文章與標示出來：\n\n第1、請為這篇長文件生成一份簡短摘要。\n\n第2、請基於上一個摘要，不要遺漏任何專有名詞、數字或關鍵人物，重新生成一份摘要。\n\n第3、現在，請將摘要中每一句話都濃縮成更簡潔的表達，同時保留..." },
+            { category: "筆記精煉", title: "書籍精煉", prompt: "請對 @[檔名]\n啟動【終極煉金管線】，一次執行四步驟整合：\n\n第一步：全域架構導航 (Stage 01)\n執行 stage-1-navigator，對精煉稿進行深度掃描，產出知識地圖與反直覺預警。\n存檔：01_Map_[主題簡稱].md。\n\n第二步：價值 DNA 診斷 (Stage 02)..." },
+            { category: "筆記精煉", title: "提取練習", prompt: "我剛讀完關於 [填入具體段落標題] 的內容。現在請幫我進行深度研磨：\n\n1-底層邏輯拷問：針對這段內容的「運作原理」向我提問，測試我是否理解了「為什麼有效」，而非只是記住步驟。\n\n2-環境驗證化：如果這段概念有模..." },
+            { category: "內容創作", title: "影片清理", prompt: "你的角色是一位「逐字稿校對員」，不是編輯。\n\n任務：\n1-僅刪除口語填充詞、重複說法、明顯冗詞\n2-不得修改句型、不得改變原意、不得加入新解釋\n\n規則：\n1-原句順序必須完全一致\n2-若刪除任何詞語，需確保前後銜接..." },
+            { category: "內容創作", title: "影片整理", prompt: "你的角色是一位「內容結構化整理員」，不是編輯、不是評論者。\n\n我會提供一段約 4000 字的影片文字內容，請你在完全保留原作者語意與立場的前提下，進行「保留語意的濃縮」，將內容壓縮至 約 2000 字。全文用繁體中文呈現。" }
+        ];
+
+        let promptsData = [];
+        let currentFilter = '全部';
+        let searchQuery = '';
+
+        // 頁面加載初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            setupActiveFilters();
+            fetchSheetData();
+            
+            // 監聽搜尋輸入
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                renderCards();
+            });
+        });
+
+        // 實時從 Google Sheet 抓取 CSV 資料
+        async function fetchSheetData() {
+            showState('loading');
+            try {
+                // 使用 fetch 獲取公開試算表的 CSV
+                const response = await fetch(csvUrl);
+                if (!response.ok) throw new Error('Network response was not ok');
+                
+                const csvText = await response.text();
+                promptsData = parseCSV(csvText);
+                
+                if (promptsData.length === 0) {
+                    throw new Error('No data parsed');
+                }
+                
+                showState('content');
+                renderCards();
+            } catch (error) {
+                console.warn('無法從試算表實時加載，將自動啟用預載快取資料。Error:', error);
+                // 發生錯誤或 CORS 受阻時，無縫採用本地快取展示
+                promptsData = fallbackData;
+                showState('content');
+                renderCards();
+            }
+        }
+
+        /**
+         * 專業的 CSV 解析演算法 (RFC 4180 標準)
+         * 可完美解析包含引號、換行符與逗號的儲存格
+         */
+        function parseCSV(text) {
+            const lines = [];
+            let row = [""];
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const char = text[i];
+                const nextChar = text[i + 1];
+
+                if (char === '"') {
+                    if (inQuotes && nextChar === '"') {
+                        row[row.length - 1] += '"'; // 雙引號轉義
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes; // 切換引號狀態
+                    }
+                } else if (char === ',' && !inQuotes) {
+                    row.push(""); // 進入下一欄
+                } else if ((char === '\r' || char === '\n') && !inQuotes) {
+                    if (char === '\r' && nextChar === '\n') {
+                        i++; // 跳過換行組合符中的 \n
+                    }
+                    lines.push(row);
+                    row = [""];
+                } else {
+                    row[row.length - 1] += char;
+                }
+            }
+            if (row.length > 1 || row[0] !== "") {
+                lines.push(row);
+            }
+
+            // 尋找欄位索引 (通常第一行是標題，例如：分類、標題、內容/Prompt)
+            if (lines.length === 0) return [];
+            
+            const headerRow = lines[0].map(h => h.trim());
+            
+            // 嘗試自動匹配欄位
+            let categoryIndex = headerRow.findIndex(h => h.includes('分類') || h.toLowerCase().includes('category'));
+            let titleIndex = headerRow.findIndex(h => h.includes('標題') || h.includes('名稱') || h.toLowerCase().includes('title'));
+            let promptIndex = headerRow.findIndex(h => h.includes('內容') || h.includes('指令') || h.includes('Prompt') || h.toLowerCase().includes('content'));
+
+            // 預設後備匹配 (0, 1, 2)
+            if (categoryIndex === -1) categoryIndex = 0;
+            if (titleIndex === -1) titleIndex = 1;
+            if (promptIndex === -1) promptIndex = 2;
+
+            const formattedData = [];
+            // 從第二行開始讀取數據
+            for (let i = 1; i < lines.length; i++) {
+                const r = lines[i];
+                if (r.length <= Math.max(categoryIndex, titleIndex, promptIndex)) continue;
+                
+                const cat = r[categoryIndex]?.trim() || '';
+                const title = r[titleIndex]?.trim() || '';
+                const prompt = r[promptIndex]?.trim() || '';
+
+                if (cat || title || prompt) {
+                    formattedData.push({
+                        category: cat || '其他',
+                        title: title || '未命名提示詞',
+                        prompt: prompt || ''
+                    });
+                }
+            }
+            return formattedData;
+        }
+
+        // 分類過濾按鈕的樣式交互邏輯
+        function setupActiveFilters() {
+            const buttons = document.querySelectorAll('.tag-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => {
+                        b.classList.remove('bg-brand-blue', 'text-white', 'border-brand-blue', 'active');
+                        b.classList.add('bg-white', 'text-gray-600', 'border-gray-300');
+                    });
+                    
+                    btn.classList.remove('bg-white', 'text-gray-600', 'border-gray-300');
+                    btn.classList.add('bg-brand-blue', 'text-white', 'border-brand-blue', 'active');
+                    
+                    currentFilter = btn.getAttribute('data-category');
+                    document.getElementById('currentSectionTitle').innerText = currentFilter === '全部' ? 'AI 協思' : `AI 協思 • ${currentFilter}`;
+                    renderCards();
+                });
+            });
+        }
+
+        // 渲染符合篩選與搜尋條件的卡片
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            grid.innerHTML = '';
+
+            const filtered = promptsData.filter(item => {
+                const matchesCategory = (currentFilter === '全部' || item.category === currentFilter);
+                const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                                      item.prompt.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                      item.category.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-gray-400">
+                        <span class="text-3xl block mb-2">🔍</span>
+                        找不到符合條件的提示詞
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                // 決定分類標籤的細節著色
+                let badgeStyle = 'bg-gray-100 text-gray-600';
+                if (item.category.includes('內容創作')) {
+                    badgeStyle = 'bg-blue-50 text-blue-600 border border-blue-100';
+                } else if (item.category.includes('筆記精煉')) {
+                    badgeStyle = 'bg-purple-50 text-purple-600 border border-purple-100';
+                } else if (item.category.includes('程式')) {
+                    badgeStyle = 'bg-green-50 text-green-600 border border-green-100';
+                } else if (item.category.includes('簡報') || item.category.includes('表達')) {
+                    badgeStyle = 'bg-yellow-50 text-yellow-600 border border-yellow-100';
+                } else if (item.category.includes('優化') || item.category.includes('校正')) {
+                    badgeStyle = 'bg-indigo-50 text-indigo-600 border border-indigo-100';
+                }
+
+                const cardEl = document.createElement('div');
+                cardEl.className = 'bg-white rounded-2xl shadow-sm border-t-4 border-brand-purpleBorder p-5 flex flex-col h-[380px] hover:shadow-md transition-all duration-200';
+                
+                cardEl.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="px-3 py-1 rounded-full text-xs font-semibold ${badgeStyle}">
+                            ${escapeHTML(item.category)}
+                        </span>
+                    </div>
+                    <h3 class="text-base font-bold text-gray-900 mb-3 truncate" title="${escapeHTML(item.title)}">
+                        ${escapeHTML(item.title)}
+                    </h3>
+                    <div class="flex-1 bg-gray-50 rounded-xl p-4 text-xs md:text-sm text-gray-600 overflow-y-auto whitespace-pre-wrap custom-scrollbar mb-4 border border-gray-100 leading-relaxed select-text">
+${escapeHTML(item.prompt)}</div>
+                    <button class="copy-btn w-full py-2.5 bg-brand-blue hover:bg-brand-blueHover text-white rounded-xl text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-1.5 active:scale-95 transform">
+                        複製 Prompt
+                    </button>
+                `;
+
+                // 綁定複製按鈕點擊事件
+                const copyBtn = cardEl.querySelector('.copy-btn');
+                copyBtn.addEventListener('click', () => {
+                    handleClipboardCopy(item.prompt, copyBtn);
+                });
+
+                grid.appendChild(cardEl);
+            });
+        }
+
+        // 複製功能與相容性強化
+        function handleClipboardCopy(text, buttonElement) {
+            // 先嘗試現代 API
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast();
+                }).catch(() => {
+                    fallbackCopyTextHelper(text);
+                });
+            } else {
+                // 相容部分特殊內嵌視窗
+                fallbackCopyTextHelper(text);
+            }
+
+            // 按鈕微特效
+            const originalText = buttonElement.innerHTML;
+            buttonElement.innerHTML = '✓ 已複製！';
+            buttonElement.classList.remove('bg-brand-blue', 'hover:bg-brand-blueHover');
+            buttonElement.classList.add('bg-green-600');
+            setTimeout(() => {
+                buttonElement.innerHTML = originalText;
+                buttonElement.classList.remove('bg-green-600');
+                buttonElement.classList.add('bg-brand-blue', 'hover:bg-brand-blueHover');
+            }, 1500);
+        }
+
+        // 後備舊式瀏覽器複製方法
+        function fallbackCopyTextHelper(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.position = "fixed";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast();
+            } catch (err) {
+                console.error('無法複製文本：', err);
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // 顯示複製成功的提示通知
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        // 控制網頁狀態切換 (載入中/內容/錯誤)
+        function showState(state) {
+            const loading = document.getElementById('loadingState');
+            const error = document.getElementById('errorState');
+            const grid = document.getElementById('cardsGrid');
+
+            loading.classList.add('hidden');
+            error.classList.add('hidden');
+            grid.classList.add('hidden');
+
+            if (state === 'loading') {
+                loading.classList.remove('hidden');
+            } else if (state === 'error') {
+                error.classList.remove('hidden');
+            } else if (state === 'content') {
+                grid.classList.remove('hidden');
+            }
+        }
+
+        // 安全跳脫 HTML 防止 XSS
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
